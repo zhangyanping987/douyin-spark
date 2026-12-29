@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1 — 2026-12-29
+
+登录浏览器无关化 + README 宣传图扩充。
+
+- 登录不再绑定 Firefox：默认扫码（任何浏览器/系统通用）；新增通用 Netscape `cookies.txt` 免扫码加速（Chrome / Edge / Safari / Firefox 均可导出，纯标准库解析、不解密、不碰浏览器数据库），支持项目/账号目录自动查找或 `options.cookies_txt` 指定。
+- 新增 `dspark/cookies.py` 统一 cookie 读取；`dspark/firefox.py` 降为兼容层（旧接口委托）；`--no-cookie` 与 `--no-firefox` 同义；保留 Firefox 自动探测为可选加速。
+- README 扩充为 6 张宣传图（横幅 / 特性 / 三平台 / 每日流程 / 深浅色展示 / 飞书+MCP）+ 4 张真实界面截图。
+- 新增 `tests/test_cookies_txt.py`（4 个离线用例）；共 9 个离线测试全通过，风控默认不变。
+
 ## 0.4.0 — 2026-12-29
 
 飞书配置大幅简化 + 内置 MCP server。

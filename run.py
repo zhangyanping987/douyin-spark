@@ -285,8 +285,8 @@ def main(argv=None) -> int:
     sp_l = sub.add_parser("login", parents=[common], help="扫码登录")
     sp_l.add_argument("--show", nargs="?", const=":1", default=None,
                       help="在你桌面上开可见窗口扫码（默认 DISPLAY=:1）")
-    sp_l.add_argument("--no-firefox", dest="no_firefox", action="store_true",
-                      help="不从 Firefox 搬 cookie，直接扫码")
+    sp_l.add_argument("--no-cookie", "--no-firefox", dest="no_firefox", action="store_true",
+                      help="跳过本机浏览器 cookie 加速，直接扫码（扫码对任何浏览器都通用）")
     grp = sp_l.add_mutually_exclusive_group()
     grp.add_argument("--push-qr", dest="push_qr", action="store_true", default=None,
                      help="把二维码推到通知后端（默认：无头且开了 notify 时自动推；图片仅 feishu 后端支持）")

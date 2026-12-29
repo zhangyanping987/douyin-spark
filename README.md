@@ -25,7 +25,7 @@
 
 - **贴纸/文字两种模式**：默认发抖音官方「续火花」贴纸；可切文字模式自定义话术（支持 `{greet}` `{date}` `{time}` `{weekday}` 占位符）。
 - **多账号隔离**：每个抖音号一个目录，登录态、名单、账本、日志完全分开。
-- **登录失效自动恢复**：先只读搬本机 Firefox 的抖音 cookie（免扫码）；搬不动再把二维码推进飞书等人扫；都失败才发文字告警。
+- **登录浏览器无关**：默认扫码（任何浏览器/系统通用）；可选免扫码加速——读任意浏览器导出的 `cookies.txt` 或本机 Firefox cookie；失效时自动恢复，都失败才发文字告警。
 - **可靠的发送回执**：贴纸模式按"最新时间组"判定，不用不可靠的节点计数，避免虚拟列表误报。
 - **只读核对** `verify`：怀疑通知不准时，直接看聊天记录，不重发。
 - **改名自动跟随**：记住好友的 `sec_uid`，对方改昵称不用改 `targets`。
@@ -35,6 +35,10 @@
 - **飞书 1 链接配好 + 内置 MCP**：群机器人只需 1 个 Webhook 链接；也可让 AI Agent 通过内置 MCP server 一句话完成配置（详见 [MCP 接入](docs/MCP.md)）。
 
 ![核心特性一览](docs/assets/features.png)
+
+![三平台开箱即用](docs/assets/platforms.png)
+
+![每天自动走完 5 步](docs/assets/workflow.png)
 
 ---
 
@@ -59,7 +63,7 @@ python run.py setup
 三步跑通：
 
 ```bash
-# 1) 登录：先试着从本机 Firefox 搬抖音 cookie（免扫码）；不行才出二维码
+# 1) 登录：默认扫码（任何浏览器通用）；如需免扫码可放 cookies.txt 或装了 Firefox 会自动读
 ./.venv/bin/python run.py login
 
 # 2) 看看好友在页面里到底叫什么（备注优先，填 config.json 的 targets）
@@ -118,6 +122,12 @@ accounts/
 - 登录二维码：`feishu` 后端会同时推到飞书；`webhook` / `none` 时任务卡片里直接显示 `logs/login-qr.png` 供扫码，过期自动刷新。
 - 监听非回环地址（`--host 0.0.0.0`）会在终端告警——控制台能操作你的抖音账号，请勿暴露公网。
 
+界面细节：
+
+| 概览 | 账号详情 | 发送二次确认 | 浅色外观 |
+|---|---|---|---|
+| ![概览](docs/images/overview.png) | ![账号](docs/images/account.png) | ![确认](docs/images/confirm.png) | ![浅色](docs/images/overview-light.png) |
+
 ---
 
 ## 每天自动跑
@@ -146,20 +156,23 @@ journalctl --user -u douyin-spark -n 50 --no-pager
 
 ---
 
-## 登录失效自动恢复
+## 登录（浏览器无关）与失效自动恢复
 
 登录态会过期。`send` 一旦发现未登录，按顺序自动补救，**扫成功就在同一轮继续发当天剩下的人**：
 
-1. **搬 Firefox cookie（免扫码）**：只读复制本机 Firefox 的 `cookies.sqlite`，找出「含抖音 `sessionid` 且最近访问」的 profile，把 douyin cookie 注入 Playwright。只读、只在本机内存里用，不写 Firefox、不外传。
-2. **推二维码**：cookie 搬不动（Firefox 也掉线）时，把二维码截图推到飞书，码过期会自动刷新并重推新图；等 `options.login_timeout` 秒（默认 300）。手机：飞书打开 → 保存图片 → 抖音「扫一扫 → 相册」选最新一张。
-   - 仅 `feishu` 后端支持图片；`webhook`/`none` 时二维码只留本地 `logs/login-qr.png`。
+1. **本机浏览器 cookie 免扫码加速（可选）**：不绑定任何浏览器，支持两种来源——
+   - **通用 `cookies.txt`**（推荐，Chrome / Edge / Safari / Firefox 都能用）：用浏览器扩展（如「Get cookies.txt LOCALLY」）导出 Netscape 格式，放到项目根目录或账号目录的 `cookies.txt`（或用 `options.cookies_txt` 指定路径），纯标准库解析、不碰浏览器内部数据库、不解密；
+   - **Firefox `cookies.sqlite`**：若本机 Firefox 登着抖音，自动只读复制 cookie 注入 Playwright，免扫码。
+   - 全程只读、只在本机内存里用，不修改浏览器文件、不外传。
+2. **推二维码（通用兜底，任何浏览器都行）**：cookie 拿不到时，把二维码截图推到飞书，码过期会自动刷新并重推新图；等 `options.login_timeout` 秒（默认 300）。手机：飞书打开 → 保存图片 → 抖音「扫一扫 → 相册」选最新一张。
+   - 仅 `feishu` 后端支持图片；`webhook`/`none` 时二维码只留本地 `logs/login-qr.png`，控制台「扫码登录」任务卡片里也能直接看到。
 3. **文字告警兜底**：全都失败才推文字提醒，并带上失败原因，不会静默漏发。
 
 手动命令：
 
 ```bash
-./.venv/bin/python run.py login --account me              # 先 cookie 后扫码（无头按配置推码）
-./.venv/bin/python run.py login --account me --no-firefox # 跳过 cookie，直接扫码
+./.venv/bin/python run.py login --account me              # 先试本机 cookie（可选），再扫码
+./.venv/bin/python run.py login --account me --no-cookie  # 跳过 cookie，直接扫码（--no-firefox 同义）
 ./.venv/bin/python run.py login --account me --no-push-qr # 不推通知，只看本地图
 ./.venv/bin/python run.py login --show                    # 在桌面开窗口扫码
 ```
@@ -169,11 +182,13 @@ journalctl --user -u douyin-spark -n 50 --no-pager
 | 字段 | 含义 |
 |---|---|
 | `auto_relogin` | 默认 `true`；`false` = 登录失效时不自动恢复，只推文字告警 |
-| `firefox_profile` | 指定 Firefox profile 路径；留空 = 自动找含抖音登录态且最近访问的那个 |
+| `cookies_txt` | 指定任意浏览器导出的 Netscape `cookies.txt` 路径；留空 = 自动找项目/账号目录下的 `cookies.txt` |
+| `firefox_profile` | 兼容旧字段：指定 Firefox profile 路径；留空 = 自动找含抖音登录态且最近访问的那个 |
 
 排错：
 
-- `没有可用的 Firefox cookie`：Firefox 里抖音没登录 / 登的是别的号 / cookie 已过期，走二维码路径。
+- `没有可用的本机浏览器 cookie`：没有 `cookies.txt`、Firefox 里抖音没登录 / 登的是别的号 / cookie 已过期，走二维码路径。用 Chrome/Edge/Safari 的话推荐导出 `cookies.txt`，或直接扫码（最简单）。
+- `cookie 恢复失败（服务端可能已失效）`：cookie 看着有效但服务端已踢掉，也走二维码路径。
 - `cookie 恢复失败（服务端可能已失效）`：cookie 看着有效但服务端已踢掉，也走二维码路径。
 - 登录等待中出现「滑块/安全验证/操作频繁」会**立即停手**，不会继续点。
 - 二维码截图登录成功后自动删除（`logs/login-qr.png`）；需要留证据用 `--no-push-qr` 手动看。
@@ -201,12 +216,15 @@ journalctl --user -u douyin-spark -n 50 --no-pager
 | `options.notify_always` | true = 名单为空也推；默认名单里有人被处理（发出/失败/跳过）就推 |
 | `options.notify_backend` | `auto`（有飞书凭据走飞书，否则走 webhook；会自动识别飞书群机器人链接）/ `feishu` / `webhook` / `none` |
 | `options.webhook_url` | `webhook` 后端的 POST 地址；飞书群机器人链接会自动用飞书格式，通用地址收到 `{"text": "..."}`；留空则读全局 `~/.config/douyin-spark/notify.json`或 `FEISHU_WEBHOOK` |
-| `options.auto_relogin` | 登录失效时自动恢复（Firefox cookie → 二维码）；默认 true |
-| `options.firefox_profile` | 指定 Firefox profile 路径；空=自动找最近的 |
+| `options.auto_relogin` | 登录失效时自动恢复（本机浏览器 cookie → 二维码）；默认 true |
+| `options.cookies_txt` | 任意浏览器导出的 Netscape `cookies.txt` 路径；空=自动找项目/账号目录 |
+| `options.firefox_profile` | 兼容旧字段：指定 Firefox profile 路径；空=自动找最近的 |
 
 ---
 
 ## 通知（飞书 / Webhook / MCP）
+
+![飞书 1 链接与 MCP 配置](docs/assets/notify_mcp.png)
 
 通知完全解耦，凭据只从环境变量或用户配置目录读取，仓库里没有任何 secret。
 
@@ -388,7 +406,8 @@ dspark/page.py         页面原语（选择器 + JS 注入 + 选中校验 + 贴
 dspark/send.py         主流程（发送 → 确认 → 截图 → 记账）
 dspark/verify.py       只读核对（run.py verify）
 dspark/login.py        扫码登录 + 登录失效自动恢复
-dspark/firefox.py      只读读取本机 Firefox cookie
+dspark/cookies.py      通用浏览器 cookie 读取（cookies.txt + Firefox）
+dspark/firefox.py      兼容层（旧接口委托至 cookies.py）
 dspark/identity.py     好友稳定身份（sec_uid）与改名解析
 dspark/browser.py      固定指纹的持久化浏览器
 dspark/notify.py       通知门面（按 notify_backend 分发）
@@ -399,8 +418,8 @@ dspark/web.py          本地 Web 控制台服务（标准库，127.0.0.1）
 dspark/config.py       配置加载与校验
 ui/                    控制台前端（index.html / app.css / app.js，Apple 风格）
 deploy/                systemd / launchd / timer 定时模板
-tests/                 8 个离线测试脚本（不联网、不启动浏览器）
-docs/                  零基础手册 / 平台支持 / Web 控制台手册 / 架构说明 / 界面截图
+tests/                 9 个离线测试脚本（不联网、不启动浏览器）
+docs/                  零基础手册 / 平台支持 / Web 控制台手册 / MCP 接入 / 架构说明 / 宣传图与界面截图
 accounts/<名字>/       profile(登录态) · config.json(名单) · .state(账本) · logs(截图)
 logs/<日期>/<好友>-ok.png   每次发送后的截图取证
 ```
@@ -424,7 +443,7 @@ pip install -r requirements.txt      # 测试只 import playwright，不需要 p
 for f in tests/test_*.py; do python "$f"; done
 ```
 
-8 个脚本均不联网、不启动浏览器、不推真实通知（`tests/test_webui.py` 仅在 `127.0.0.1` 临时端口起本地 HTTP 服务）；CI 在 Python 3.10 / 3.12 上跑同一组测试。提交前请通读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+9 个脚本均不联网、不启动浏览器、不推真实通知（`tests/test_webui.py` 仅在 `127.0.0.1` 临时端口起本地 HTTP 服务）；CI 在 Python 3.10 / 3.12 上跑同一组测试。提交前请通读 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ---
 

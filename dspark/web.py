@@ -69,7 +69,7 @@ ACTIONS: dict[str, dict] = {
     "targets": {"args": ["targets"], "danger": False, "label": "列出好友",
                 "desc": "读取会话列表，更新 contacts.txt"},
     "login":   {"args": ["login"], "danger": False, "label": "扫码登录",
-                "desc": "先试 Firefox cookie，不行就出二维码"},
+                "desc": "先试本机浏览器 cookie（可选），不行就出二维码"},
 }
 
 
@@ -158,6 +158,7 @@ OPTION_VALIDATORS = {
     "notify_backend": lambda v: _v_one_of(v, "notify_backend", ("auto", "feishu", "webhook", "none")),
     "webhook_url": _v_webhook,
     "auto_relogin": lambda v: _v_bool(v, "auto_relogin"),
+    "cookies_txt": lambda v: _v_text(v, "cookies_txt", 300),
     "firefox_profile": lambda v: _v_text(v, "firefox_profile", 300),
 }
 
@@ -231,6 +232,7 @@ def _editable(raw: dict) -> dict:
             "notify_backend": backend,
             "webhook_url": str(opts.get("webhook_url") or ""),
             "auto_relogin": bool(opts.get("auto_relogin", True)),
+            "cookies_txt": str(opts.get("cookies_txt") or ""),
             "firefox_profile": str(opts.get("firefox_profile") or ""),
         },
     }

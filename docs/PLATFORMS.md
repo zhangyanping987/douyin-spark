@@ -10,7 +10,9 @@
 | 统一命令入口 | `python start.py` | `python3 start.py` | `python3 start.py` |
 | venv 布局 | `.venv/Scripts/python.exe` | `.venv/bin/python` | `.venv/bin/python` |
 | 账号锁 | `msvcrt.locking` | `fcntl.flock` | `fcntl.flock` |
-| Firefox cookie 免扫码 | `%APPDATA%/Mozilla/Firefox/Profiles` | `~/Library/Application Support/Firefox/Profiles` | `~/.mozilla/firefox`、`~/snap/...` |
+| 扫码登录（默认，浏览器无关） | ✅ | ✅ | ✅ |
+| 免扫码：通用 `cookies.txt` | ✅（任意浏览器导出） | ✅ | ✅ |
+| 免扫码：Firefox cookie 自动读 | `%APPDATA%/Mozilla/Firefox/Profiles` | `~/Library/Application Support/Firefox/Profiles` | `~/.mozilla/firefox`、`~/snap/...` |
 | 无头 Chromium | ✅ | ✅ | ✅ |
 | 桌面可见窗口扫码 (`--show`) | ✅（无需 DISPLAY） | ✅ | 需图形会话/DISPLAY |
 | 本地 Web 控制台 | ✅ | ✅ | ✅ |
@@ -20,7 +22,7 @@
 
 1. **venv 路径**：`dspark/env.py` 的 `venv_python()` / `venv_pip()` / `venv_playwright()` 自动按 `sys.platform` 返回 `Scripts/` 或 `bin/` 布局；`start.py`、`setup.py` 与 `check_env` 全部复用，不再硬编码 `.venv/bin/python`。
 2. **文件锁**：`dspark/locks.py` 在 Unix 用 `fcntl.flock`，Windows 用 `msvcrt.locking`，均是非阻塞独占锁；定时任务与控制台并发时同样互斥（退出码 5 / HTTP 409）。
-3. **Firefox profile**：`dspark/firefox.py` 追加了 Windows 与 macOS 的 profile 根目录，免扫码登录在三个平台都能用；也可用 `options.firefox_profile` 手动指定。
+3. **浏览器无关的登录**：默认扫码（任何浏览器/系统通用）；想免扫码可把任意浏览器导出的 Netscape `cookies.txt` 放到项目/账号目录或用 `options.cookies_txt` 指定（`dspark/cookies.py` 纯标准库解析）；本机 Firefox 登录态也会自动只读探测（`dspark/firefox.py` 为兼容层）。Chrome/Edge 的磁盘 cookie 是加密的，推荐导出 `cookies.txt` 或直接扫码。
 4. **浏览器路径**：`dspark/browser.py` 用 `PLAYWRIGHT_BROWSERS_PATH` 固定到项目 `.browsers/`，三平台一致；Windows 下 `--show` 直接开窗口，不依赖 `DISPLAY`。
 5. **控制台安全**：无论哪个平台，Web 控制台默认都只监听 `127.0.0.1`；_token_、路径白名单、CSRF 防护与账号锁三平台一致。
 

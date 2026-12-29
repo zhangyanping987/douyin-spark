@@ -17,8 +17,9 @@ dspark/
   identity.py           好友稳定身份（sec_uid）与改名解析
   send.py               主流程：打开页面 → 选人 → 发贴纸/文字 → 确认 → 截图 → 记账 → 通知
   verify.py             只读核对：看聊天记录，不发送
-  login.py              扫码登录 + 登录失效自动恢复（Firefox cookie → 二维码）
-  firefox.py            只读复制本机 Firefox cookies.sqlite
+  login.py              扫码登录 + 登录失效自动恢复（本机浏览器 cookie → 二维码）
+  cookies.py            通用浏览器 cookie 读取（任意浏览器 cookies.txt + Firefox）
+  firefox.py            兼容层（旧接口委托至 cookies.py）
   notify.py             通知门面（按 notify_backend 分发，保留 feishu(text, timeout) 接口）
   notify_feishu.py      飞书后端（文本 + 二维码图片）
   notify_webhook.py     通用 Webhook 后端（文本）
@@ -110,7 +111,7 @@ config.json ──► Config ──► browser.Session(profile_dir)
 
 ## 测试
 
-8 个离线测试脚本，均不联网、不启动浏览器、不推真实通知：
+9 个离线测试脚本，均不联网、不启动浏览器、不推真实通知：
 
 | 脚本 | 覆盖 |
 |---|---|
@@ -122,6 +123,7 @@ config.json ──► Config ──► browser.Session(profile_dir)
 | `tests/test_setup.py` | 名单解析、配置生成与校验、原子写入与不覆盖、交互向导端到端、环境体检 |
 | `tests/test_cross_platform.py` | 跨平台 venv 路径、文件锁、定时计算、启动器入口、平台差异 |
 | `tests/test_notify_bot_mcp.py` | 飞书群机器人识别与一键配置、全局 webhook、MCP 协议与配置工具 |
+| `tests/test_cookies_txt.py` | 任意浏览器导出的通用 cookies.txt 解析与加载 |
 
 ```bash
 pip install -r requirements.txt      # 测试只 import playwright，无需 playwright install

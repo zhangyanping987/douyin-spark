@@ -57,8 +57,9 @@ class Config:
     notify_always: bool = False   # True=没人可发也推（默认只在有动作或失败时推）
     notify_backend: str = "auto"  # auto=有飞书凭据用飞书、否则 webhook；feishu / webhook / none
     webhook_url: str = ""         # notify_backend=webhook 或 auto 时使用的通用 webhook
-    auto_relogin: bool = True     # 登录失效时自动恢复（Firefox cookie → 飞书二维码）
-    firefox_profile: str = ""     # 指定 Firefox profile 路径；空=自动找最新的
+    auto_relogin: bool = True     # 登录失效时自动恢复（本机浏览器 cookie → 二维码）
+    cookies_txt: str = ""         # 通用 Netscape cookies.txt 路径（任意浏览器导出）；空=自动找
+    firefox_profile: str = ""     # 兼容旧字段：指定 Firefox profile 路径
 
     data_dir: Path = ROOT / ".state"
     log_dir: Path = ROOT / "logs"
@@ -172,6 +173,7 @@ def load(path: str | Path | None = None, account: str | None = None) -> Config:
         notify_backend=str(opts.get("notify_backend", "auto") or "auto"),
         webhook_url=str(opts.get("webhook_url") or ""),
         auto_relogin=bool(opts.get("auto_relogin", True)),
+        cookies_txt=str(opts.get("cookies_txt") or ""),
         firefox_profile=str(opts.get("firefox_profile") or ""),
         data_dir=Path(opts.get("data_dir", ".state")),
         log_dir=Path(opts.get("log_dir", "logs")),

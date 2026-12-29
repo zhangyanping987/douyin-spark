@@ -1,7 +1,7 @@
 """登录：扫码登录 + 登录态自动恢复。
 
 
-1. 从本机 Firefox 搬抖音 cookie —— 免扫码，日常首选；
+1. 从本机浏览器搬抖音 cookie（通用 cookies.txt 或 Firefox）—— 免扫码加速；
 2. 把二维码截图推到飞书，等人扫 —— 远程兜底，扫成功就在同一轮继续发。
 
 都失败时由调用方推文字提醒（带失败原因），绝不静默漏发。
@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from . import browser
-from . import firefox as FF
+from . import cookies as FF
 from . import notify
 from . import page as P
 
@@ -237,27 +237,27 @@ def _cleanup(path: Path | None) -> None:
 
 
 def _from_firefox(page, cfg, log) -> tuple[int, str]:
-    """把 Firefox 的抖音 cookie 注入当前浏览器上下文并验证。"""
+    """从本机浏览器 cookie（cookies.txt 或 Firefox）注入抖音登录态并验证。"""
     try:
-        src = FF.load(cfg.firefox_profile or None)
+        src = FF.load(cfg.cookies_txt or cfg.firefox_profile or None)
     except Exception as exc:  # noqa: BLE001
-        return 3, f"读 Firefox cookie 出错：{type(exc).__name__}: {exc}"
+        return 3, f"读本机浏览器 cookie 出错：{type(exc).__name__}: {exc}"
     if not src.cookies:
-        log(f"⚠️ 没有可用的 Firefox 抖音 cookie：{src.note}")
-        return 3, f"没有可用的 Firefox cookie（{src.note}）"
+        log(f"⚠️ 没有可用的本机浏览器抖音 cookie：{src.note}")
+        return 3, f"没有可用的本机浏览器 cookie（{src.note}）"
 
     try:
         page.context.add_cookies(src.cookies)
     except Exception as exc:  # noqa: BLE001
         return 3, f"注入 cookie 失败：{type(exc).__name__}: {exc}"
 
-    log(f"🔄 已从 Firefox 注入 {len(src.cookies)} 条 cookie（{src.note}）")
+    log(f"🔄 已从本机浏览器注入 {len(src.cookies)} 条 cookie（{src.note}）")
     P.open_chat(page, cfg.nav_timeout)
     if P.logged_in(page):
         log("✅ cookie 恢复成功（免扫码）")
-        return 0, "cookie 恢复成功（Firefox）"
+        return 0, "cookie 恢复成功（本机浏览器）"
     log("⚠️ cookie 恢复失败（服务端可能已失效）")
-    return 3, "Firefox cookie 注入后仍判未登录"
+    return 3, "cookie 注入后仍判未登录"
 
 
 def restore(page, cfg, log, push_image="auto") -> tuple[int, str]:
@@ -297,7 +297,7 @@ def restore(page, cfg, log, push_image="auto") -> tuple[int, str]:
 
 def login(cfg, log, display: str | None = None, ask_code: bool | None = None,
           from_firefox: bool = True, push_qr: bool | None = None) -> int:
-    """交互式登录：先试 Firefox cookie，再扫码；push_qr 默认无头且开通知时推飞书。"""
+    """交互式登录：先试本机浏览器 cookie（可选加速），再扫码；扫码是浏览器无关的通用方式。"""
     if ask_code is None:
         ask_code = display is None
     if push_qr is None:
