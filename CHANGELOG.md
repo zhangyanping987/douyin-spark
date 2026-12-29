@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-12-29
+
+傻瓜式体验 + README 重构。
+
+- `start.py` 真正一键傻瓜：有图形桌面时默认自动打开浏览器（`--no-open` 可关）；新增 `--service` 把 Web 控制台注册为登录自启动后台服务（Linux systemd --user / macOS launchd / Windows 任务计划程序），`--uninstall-service` 卸载。
+- 新增 `dspark/service.py`：三平台服务定义模板与安装/卸载（纯标准库，纯函数模板便于测试）。
+- README 重构：篇幅精简，把「一键部署 Web 控制台」「自启动」提到最前；CLI、配置字段、登录恢复、判定口径、通知规则与排错移到 `docs/USAGE.md` 详解，不再逐条罗列。
+- 新增 `tests/test_service.py`（6 个离线用例）；共 10 个离线测试全通过。
+
 ## 0.4.1 — 2026-12-29
 
 登录浏览器无关化 + README 宣传图扩充。

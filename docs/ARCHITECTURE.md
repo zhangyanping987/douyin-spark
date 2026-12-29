@@ -11,6 +11,7 @@ dspark/
   setup.py              零基础配置向导、飞书群机器人一键配置与环境体检
   mcp_server.py         内置 MCP server（stdio JSON-RPC，供 AI Agent 完成配置）
   schedule.py           跨平台内置每日定时调度
+  service.py            三平台自启动服务（systemd / launchd / 任务计划程序）
   config.py             配置加载、校验、路径计算
   browser.py            Playwright 持久化浏览器会话（固定指纹）
   page.py               抖音聊天页 DOM 原语（选择器、JS 注入、选中校验、贴纸回执）
@@ -111,7 +112,7 @@ config.json ──► Config ──► browser.Session(profile_dir)
 
 ## 测试
 
-9 个离线测试脚本，均不联网、不启动浏览器、不推真实通知：
+10 个离线测试脚本，均不联网、不启动浏览器、不推真实通知：
 
 | 脚本 | 覆盖 |
 |---|---|
@@ -124,6 +125,7 @@ config.json ──► Config ──► browser.Session(profile_dir)
 | `tests/test_cross_platform.py` | 跨平台 venv 路径、文件锁、定时计算、启动器入口、平台差异 |
 | `tests/test_notify_bot_mcp.py` | 飞书群机器人识别与一键配置、全局 webhook、MCP 协议与配置工具 |
 | `tests/test_cookies_txt.py` | 任意浏览器导出的通用 cookies.txt 解析与加载 |
+| `tests/test_service.py` | 自启动服务模板（systemd / launchd / Windows 任务）与启动器辅助 |
 
 ```bash
 pip install -r requirements.txt      # 测试只 import playwright，无需 playwright install

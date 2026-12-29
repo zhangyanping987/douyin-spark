@@ -126,6 +126,15 @@ python run.py schedule --once --dry-run  # 立即演练一次，确认调度正�
 - 窗口保持开着即可；按 `Ctrl+C` 停止。电脑重启后重新运行一次。
 - 同一账号同一时刻只允许一个任务，与网页控制台并发时会自动跳过，不会重复发。
 
+### 想让 Web 控制台开机/登录自启动（三平台一条命令）
+
+```bash
+python start.py --service            # 注册为登录自启动后台服务，并立即启动
+python start.py --uninstall-service  # 卸载
+```
+
+会自动按系统注册：Linux `systemd --user`、macOS `launchd`、Windows 任务计划程序。
+
 ### 想让系统级后台常驻（可选）
 
 | 系统 | 方式 |

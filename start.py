@@ -7,6 +7,8 @@
     python start.py --install-only     # 只装依赖，不启动控制台
     python start.py --port 8789 --open # 换端口并自动打开浏览器
     python start.py --token xxx        # 启用访问令牌
+    python start.py --service          # 一键部署为后台服务：登录自启动 Web 控制台
+    python start.py --uninstall-service  # 卸载后台服务
 
 Windows 用户双击 start.bat 即可；macOS 可双击 start.command；Linux 可 bash start.sh。
 所有操作都在本项目目录内，不污染系统环境。
@@ -124,8 +126,15 @@ def ensure_ready(force_setup: bool = False) -> bool:
     return True
 
 
+def has_gui() -> bool:
+    """是否有可用的图形桌面（决定要不要自动打开浏览器）。"""
+    if sys.platform in ("win32", "darwin"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
 def open_browser(url: str) -> None:
-    """尽量用系统默认浏览器打开（仅 --open 时调用）。"""
+    """尽量用系统默认浏览器打开。"""
     try:
         if sys.platform == "win32":
             os.startfile(url)  # type: ignore[attr-defined]
@@ -141,10 +150,41 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="抖音续火花 · 跨平台一键启动")
     ap.add_argument("--setup", action="store_true", help="启动前强制跑一次配置向导")
     ap.add_argument("--install-only", action="store_true", help="只装依赖，不启动控制台")
-    ap.add_argument("--open", action="store_true", help="启动后自动用默认浏览器打开页面")
+    ap.add_argument("--open", dest="open_browser", action="store_true", default=None,
+                    help="启动后用默认浏览器打开页面（有图形桌面时默认就会打开）")
+    ap.add_argument("--no-open", dest="open_browser", action="store_false",
+                    help="不要自动打开浏览器（服务器 / 只想看链接时）")
     ap.add_argument("--port", type=int, default=8787, help="端口（默认 8787）")
     ap.add_argument("--token", default=None, help="访问令牌（也可用环境变量 DSPARK_WEB_TOKEN）")
+    ap.add_argument("--service", action="store_true",
+                    help="一键部署为后台服务：登录自启动 Web 控制台（三平台）")
+    ap.add_argument("--uninstall-service", action="store_true", help="卸载后台自启动服务")
     args = ap.parse_args(argv)
+
+    if args.uninstall_service:
+        from dspark import service
+        res = service.uninstall()
+        print(("✅ " if res["ok"] else "❌ ") + f"已卸载 {res['platform']} 自启动服务" +
+              (f"：{res['detail']}" if res.get("detail") else ""))
+        return 0 if res["ok"] else 1
+
+    if args.service:
+        if not ensure_ready(force_setup=args.setup):
+            return 1
+        from dspark import service
+        res = service.install(ROOT, port=args.port, token=args.token)
+        print()
+        if res["ok"]:
+            print(f"✅ 已部署为后台服务并启动（{res['platform']}）")
+            print(f"   位置：{res['where']}")
+            print(f"   {res['how']}")
+            print(f"   本机访问：http://127.0.0.1:{args.port}")
+            print("   卸载：python start.py --uninstall-service")
+        else:
+            print(f"⚠️ 服务注册未成功：{res.get('detail')}")
+            print(f"   服务文件已生成：{res.get('where')}")
+            print("   可手动启用，或用前台方式运行：python start.py")
+        return 0 if res["ok"] else 1
 
     if not ensure_ready(force_setup=args.setup):
         return 1
@@ -159,7 +199,8 @@ def main(argv=None) -> int:
     url = f"http://127.0.0.1:{args.port}"
     print(f"\n✅ 控制台启动中：{url}")
     print("   按 Ctrl+C 停止。")
-    if args.open:
+    want_open = args.open_browser if args.open_browser is not None else has_gui()
+    if want_open:
         # 稍等服务起来再打开
         import threading
         threading.Thread(target=lambda: (time.sleep(2), open_browser(url)), daemon=True).start()
