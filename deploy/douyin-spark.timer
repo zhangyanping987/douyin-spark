@@ -1,0 +1,11 @@
+[Unit]
+Description=每天给抖音好友续火花（08:30 ± 25 分钟随机）
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+RandomizedDelaySec=25min
+Persistent=true
+Unit=douyin-spark.service
+
+[Install]
+WantedBy=timers.target

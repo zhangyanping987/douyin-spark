@@ -1,0 +1,24 @@
+# 浏览器与登录态（含 cookie，绝不进 git）
+accounts/
+.browsers/
+config.json
+config.json.old
+*.log
+logs/
+logs/login-qr.png
+.profile/
+.profile.old/
+*.pyc
+__pycache__/
+.state/
+.state.old/
+.venv/
+# 工具与本地配置
+.workbuddy/
+.env
+.pytest_cache/
+*.png
+!docs/images/*.png
+!docs/assets/*.png
+dist/
+build/

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Spark 控制台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff6a2a'/%3E%3Cpath d='M33 12c2 8.5 12.5 12.5 12.5 24a13.5 13.5 0 1 1-27 0c0-6.4 4.2-9.8 6.4-15 2 3.2 3.3 5.2 5.2 6.2-.2-7.2.9-11.6 2.9-15.2Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="侧边栏">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 3.4 5.4 5 5.4 9.8a5.4 5.4 0 1 1-10.8 0c0-2.7 1.6-4.2 2.6-6.2.7 1.2 1.3 2 2 2.4.1-2.6.3-4.3.8-6Z"/></svg>
+      </div>
+      <div class="brand-text"><strong>Spark</strong><span>续火花控制台</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a class="nav-item" href="#/overview" data-nav="overview">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
+        <span>概览</span>
+      </a>
+      <a class="nav-item" href="#/accounts" data-nav="accounts">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20c.9-3.6 3.8-5.6 7.4-5.6s6.5 2 7.4 5.6"/></svg>
+        <span>账号</span>
+      </a>
+      <a class="nav-item" href="#/jobs" data-nav="jobs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.8 13.6h5.5L9.8 21.5 18.7 10h-5.6L13 2.5Z"/></svg>
+        <span>任务</span>
+        <span class="nav-badge" id="nav-badge" hidden></span>
+      </a>
+      <a class="nav-item" href="#/logs" data-nav="logs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.2h7l4.4 4.4v13.2H7Z"/><path d="M14 3.2v4.4h4.4"/><path d="M10 12.2h5M10 16h5"/></svg>
+        <span>日志</span>
+      </a>
+      <a class="nav-item" href="#/settings" data-nav="settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.3"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8"/></svg>
+        <span>设置</span>
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="side-status"><span class="dot" id="side-dot"></span><span id="side-status-text">连接中…</span></div>
+      <div class="side-version" id="side-version">v—</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="toolbar">
+      <div class="toolbar-titles">
+        <h1 id="page-title">概览</h1>
+        <p id="page-sub" class="sub"></p>
+      </div>
+      <div class="toolbar-actions" id="page-actions"></div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

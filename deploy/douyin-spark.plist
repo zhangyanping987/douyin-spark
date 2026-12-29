@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd 每日定时任务模板。
+  用法：
+    1) 把 __APP_DIR__ 换成你的项目绝对路径，__PYTHON__ 换成 venv 的 python 路径
+       （可在项目目录跑：python3 -c "from dspark.env import venv_python;print(venv_python())"）
+    2) 复制到 ~/Library/LaunchAgents/douyin-spark.plist
+    3) launchctl load ~/Library/LaunchAgents/douyin-spark.plist
+  卸载：launchctl unload ~/Library/LaunchAgents/douyin-spark.plist
+  更简单的方式：直接用 python run.py schedule（无需 launchd）。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>douyin-spark</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON__</string>
+    <string>__APP_DIR__/run.py</string>
+    <string>send</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__APP_DIR__</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PLAYWRIGHT_BROWSERS_PATH</key>
+    <string>__APP_DIR__/.browsers</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>8</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>__APP_DIR__/logs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__APP_DIR__/logs/launchd.err.log</string>
+</dict>
+</plist>

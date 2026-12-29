@@ -1,0 +1,31 @@
+{
+  "targets": [
+    "好友A",
+    "好友B"
+  ],
+  "messages": [
+    "🔥",
+    "❤️",
+    "🌹"
+  ],
+  "dry_run": false,
+  "options": {
+    "max_targets": 5,
+    "delay_sec": [
+      8,
+      20
+    ],
+    "headless": true,
+    "login_timeout": 300,
+    "nav_timeout": 90,
+    "data_dir": ".state",
+    "log_dir": "logs",
+    "policy": "at_risk",
+    "expiring_days": 99,
+    "notify": false,
+    "notify_always": false,
+    "notify_backend": "auto",
+    "webhook_url": "",
+    "mode": "sticker"
+  }
+}

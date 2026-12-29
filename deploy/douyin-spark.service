@@ -1,0 +1,11 @@
+[Unit]
+Description=抖音续火花（每天给指定好友发一条消息）
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__APP_DIR__
+Environment=PLAYWRIGHT_BROWSERS_PATH=__APP_DIR__/.browsers
+ExecStart=__APP_DIR__/.venv/bin/python run.py send
+TimeoutStartSec=1800
+# 登录失效时退出码 3，靠 journalctl 查：journalctl --user -u douyin-spark -n 50
