@@ -25,10 +25,8 @@ import os
 import sys
 import time
 
-from dspark import browser
 from dspark import config as C
 from dspark import locks
-from dspark import page as P
 from dspark.log import Log
 
 LOCK_BUSY_EXIT = 5           # 该账号已有任务在运行（定时任务 / 控制台）
@@ -79,6 +77,7 @@ def cmd_login(args) -> int:
 
 
 def _do_check(cfg: C.Config, log) -> int:
+    from dspark import browser, page as P
     with browser.Session(headless=cfg.headless, profile_dir=cfg.profile_dir) as page:
         st = P.open_chat(page, cfg.nav_timeout)
         log(f"页面状态：{st}")
@@ -106,6 +105,7 @@ def cmd_check(args) -> int:
 
 def _do_targets(cfg: C.Config, log) -> int:
     """只读：列出会话列表里的好友名 + 火花状态（用来填 config.json）。"""
+    from dspark import browser, page as P
     with browser.Session(headless=cfg.headless, profile_dir=cfg.profile_dir) as page:
         P.open_chat(page, cfg.nav_timeout)
         if not P.logged_in(page):
