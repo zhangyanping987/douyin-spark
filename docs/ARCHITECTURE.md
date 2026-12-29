@@ -8,7 +8,8 @@ start.bat / start.command / start.sh  三平台双击/命令行入口
 run.py                  CLI 入口（参数解析、账号遍历、锁包装、退出码）
 dspark/
   env.py                跨平台 venv / pip / 浏览器路径探测
-  setup.py              零基础配置向导与环境体检
+  setup.py              零基础配置向导、飞书群机器人一键配置与环境体检
+  mcp_server.py         内置 MCP server（stdio JSON-RPC，供 AI Agent 完成配置）
   schedule.py           跨平台内置每日定时调度
   config.py             配置加载、校验、路径计算
   browser.py            Playwright 持久化浏览器会话（固定指纹）
@@ -98,16 +99,18 @@ config.json ──► Config ──► browser.Session(profile_dir)
 
 | 后端 | 文本 | 图片（二维码） | 凭据 |
 |---|---|---|---|
-| `auto` | 有飞书凭据走飞书，否则走 webhook | 同选中后端 | 环境变量 `FEISHU_APP_ID` / `FEISHU_APP_SECRET` / `FEISHU_CHAT_ID`，或 `~/.config/douyin-spark/notify.json` |
-| `feishu` | ✅ | ✅ | 同上 |
-| `webhook` | ✅（POST `{"text": "..."}`） | ❌（留本地图） | `options.webhook_url` |
+| `auto` | 有飞书自建应用凭据走飞书，否则走 webhook（含飞书群机器人） | 同选中后端 | 见下 |
+| `feishu`（自建应用） | ✅ | ✅ | 环境变量 `FEISHU_APP_ID` / `FEISHU_APP_SECRET` / `FEISHU_CHAT_ID`，或 `~/.config/douyin-spark/notify.json` 的 `feishu` |
+| `webhook`（含飞书群机器人） | ✅（飞书链接自动用 `{"msg_type":"text","content":{"text":...}}`，通用用 `{"text":...}`） | ❌（留本地图） | `options.webhook_url`、环境变量 `FEISHU_WEBHOOK`，或全局 `notify.json` 的 `webhook` |
 | `none` | ❌ | ❌ | 无 |
+
+飞书群机器人只需 1 个 Webhook 链接（`python run.py setup-notify`，或用 MCP 工具 `setup_feishu_bot`），无需自建应用与权限；但只支持文本，二维码留在本地与控制台。
 
 非主流程的通知失败不会抛异常拖垮发送流程。
 
 ## 测试
 
-7 个离线测试脚本，均不联网、不启动浏览器、不推真实通知：
+8 个离线测试脚本，均不联网、不启动浏览器、不推真实通知：
 
 | 脚本 | 覆盖 |
 |---|---|
@@ -118,6 +121,7 @@ config.json ──► Config ──► browser.Session(profile_dir)
 | `tests/test_webui.py` | Web 控制台 API、账号 CRUD、配置校验、动作白名单与 confirm、并发取消、文件锁、路径穿越、令牌、坏配置、CSRF |
 | `tests/test_setup.py` | 名单解析、配置生成与校验、原子写入与不覆盖、交互向导端到端、环境体检 |
 | `tests/test_cross_platform.py` | 跨平台 venv 路径、文件锁、定时计算、启动器入口、平台差异 |
+| `tests/test_notify_bot_mcp.py` | 飞书群机器人识别与一键配置、全局 webhook、MCP 协议与配置工具 |
 
 ```bash
 pip install -r requirements.txt      # 测试只 import playwright，无需 playwright install

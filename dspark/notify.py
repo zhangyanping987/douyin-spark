@@ -39,10 +39,10 @@ def _resolved_backend() -> str | None:
         return "feishu"
     if backend == "webhook":
         return "webhook"
-    # auto
+    # auto：飞书自建应用（可推二维码图片）优先，其次任何可用 webhook（含飞书群机器人）
     if notify_feishu.configured():
         return "feishu"
-    if _WEBHOOK_URL:
+    if notify_webhook.resolve_url(_WEBHOOK_URL):
         return "webhook"
     return None
 

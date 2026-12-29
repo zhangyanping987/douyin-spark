@@ -32,6 +32,7 @@
 - **通知可插拔**：`feishu`（文本 + 二维码图片）/ `webhook`（通用文本）/ `none`。
 - **本地 Web 控制台**：Apple / macOS 风格 UI，看总览、改配置、跑任务、看实时输出与日志截图；纯标准库实现，只监听本机。
 - **三平台开箱即用**：Windows / macOS / Linux 统一 `start` 入口，自动装依赖、问答配置；跨平台文件锁、`schedule` 内置每日定时，无需系统定时器（详见 [平台支持说明](docs/PLATFORMS.md)）。
+- **飞书 1 链接配好 + 内置 MCP**：群机器人只需 1 个 Webhook 链接；也可让 AI Agent 通过内置 MCP server 一句话完成配置（详见 [MCP 接入](docs/MCP.md)）。
 
 ![核心特性一览](docs/assets/features.png)
 
@@ -198,18 +199,38 @@ journalctl --user -u douyin-spark -n 50 --no-pager
 | `options.expiring_days` | 「N 天后消失」且 N ≤ 该值才发，默认 99 等于全发 |
 | `options.notify` | 跑完推不推通知（模板默认 `false`） |
 | `options.notify_always` | true = 名单为空也推；默认名单里有人被处理（发出/失败/跳过）就推 |
-| `options.notify_backend` | `auto`（有飞书凭据走飞书，否则走 webhook）/ `feishu` / `webhook` / `none` |
-| `options.webhook_url` | `webhook` 后端的 POST 地址（收到 `{"text": "..."}`） |
+| `options.notify_backend` | `auto`（有飞书凭据走飞书，否则走 webhook；会自动识别飞书群机器人链接）/ `feishu` / `webhook` / `none` |
+| `options.webhook_url` | `webhook` 后端的 POST 地址；飞书群机器人链接会自动用飞书格式，通用地址收到 `{"text": "..."}`；留空则读全局 `~/.config/douyin-spark/notify.json`或 `FEISHU_WEBHOOK` |
 | `options.auto_relogin` | 登录失效时自动恢复（Firefox cookie → 二维码）；默认 true |
 | `options.firefox_profile` | 指定 Firefox profile 路径；空=自动找最近的 |
 
 ---
 
-## 通知（飞书 / Webhook）
+## 通知（飞书 / Webhook / MCP）
 
 通知完全解耦，凭据只从环境变量或用户配置目录读取，仓库里没有任何 secret。
 
-**飞书后端**（文本 + 二维码图片）：
+### 最简单：飞书群机器人（只需 1 个链接，约 1 分钟）
+
+不用建自建应用、不用 `app_id`/`app_secret`/`chat_id`、不用申请权限：
+
+1. 飞书群 → 右上角「设置」→「群机器人」→「添加机器人」→「自定义机器人」
+2. 复制生成的 Webhook 地址（形如 `https://open.feishu.cn/open-apis/bot/v2/hook/xxxx`）
+3. 跑一条命令，粘贴链接即可（自动保存并发测试消息，所有账号通用）：
+
+```bash
+python run.py setup-notify
+```
+
+也可以直接让支持 MCP 的 AI Agent 帮你配——见 [MCP 接入](docs/MCP.md)：说一句「帮我配飞书」即可。
+链接也可放进 `~/.config/douyin-spark/notify.json` 的 `"webhook"` 字段，或环境变量 `FEISHU_WEBHOOK`。
+
+> 群机器人只支持**文字通知**；登录二维码仍保留在本地 `logs/login-qr.png` 与控制台任务卡片。
+> 想让二维码也直接推到飞书，用下面的「飞书自建应用」。
+
+### 飞书自建应用（文本 + 二维码图片）
+
+需要远程推送登录二维码图片时用这个：
 
 ```bash
 export FEISHU_APP_ID=cli_xxx
@@ -231,7 +252,7 @@ export FEISHU_CHAT_ID=oc_xxx        # 或写进配置文件
 
 需要飞书自建应用有发消息与上传图片的权限（`im:message`、`im:resource`），并把机器人拉进目标会话。
 
-**Webhook 后端**：配置 `notify_backend: "webhook"` 与 `webhook_url`，收到 `POST {"text": "..."}`；**不支持图片**（二维码仍留本地 `logs/login-qr.png`）。
+**Webhook 后端**：配置 `notify_backend: "webhook"` 与 `webhook_url`；若链接是飞书群机器人（`open.feishu.cn/open-apis/bot/v2/hook/`）会自动用 `{"msg_type":"text","content":{"text":...}}` 格式，通用地址收到 `{"text": "..."}`。**不支持图片**（二维码仍留本地 `logs/login-qr.png`）。
 
 自测：
 
@@ -358,9 +379,10 @@ export FEISHU_CHAT_ID=oc_xxx        # 或写进配置文件
 ```
 start.py               跨平台一键启动器（自动装依赖 + 配置向导 + 控制台）
 start.bat / start.command / start.sh  三平台双击/命令行入口（都调用 start.py）
-run.py                 CLI：login / targets / check / plan / send / verify / notify / web / setup / doctor / schedule
+run.py                 CLI：login / targets / check / plan / send / verify / notify / web / setup / setup-notify / doctor / schedule / mcp
 dspark/env.py          跨平台 venv / pip / 浏览器路径探测
-dspark/setup.py        零基础配置向导与环境体检
+dspark/setup.py        零基础配置向导、飞书群机器人一键配置、环境体检
+dspark/mcp_server.py   内置 MCP server（stdio JSON-RPC，供 AI Agent 完成配置）
 dspark/schedule.py     跨平台内置每日定时调度
 dspark/page.py         页面原语（选择器 + JS 注入 + 选中校验 + 贴纸回执）
 dspark/send.py         主流程（发送 → 确认 → 截图 → 记账）
@@ -377,7 +399,7 @@ dspark/web.py          本地 Web 控制台服务（标准库，127.0.0.1）
 dspark/config.py       配置加载与校验
 ui/                    控制台前端（index.html / app.css / app.js，Apple 风格）
 deploy/                systemd / launchd / timer 定时模板
-tests/                 7 个离线测试脚本（不联网、不启动浏览器）
+tests/                 8 个离线测试脚本（不联网、不启动浏览器）
 docs/                  零基础手册 / 平台支持 / Web 控制台手册 / 架构说明 / 界面截图
 accounts/<名字>/       profile(登录态) · config.json(名单) · .state(账本) · logs(截图)
 logs/<日期>/<好友>-ok.png   每次发送后的截图取证
@@ -388,6 +410,7 @@ logs/<日期>/<好友>-ok.png   每次发送后的截图取证
 ## 文档
 
 - [🟢 零基础安装与使用手册](docs/QUICKSTART.md)：Windows / macOS / Linux 三平台，从装 Python 到每天自动跑，全程复制粘贴或双击，不用手写 JSON。
+- [🤖 MCP 接入：让 AI Agent 帮你配置](docs/MCP.md)：WorkBuddy / Claude / Cursor 配置示例与 9 个工具清单。
 - [平台支持说明](docs/PLATFORMS.md)：三平台支持矩阵、路径与锁差异、定时方式选择与特别提示。
 - [Web 控制台使用手册与 API 参考](docs/WEB_CONSOLE.md)：启动、页面、快捷操作、串行互斥、HTTP API、安全边界。
 - [架构与运行原理](docs/ARCHITECTURE.md)：模块分层、数据流、状态文件、锁、退出码、回执判据、通知分发。
@@ -401,7 +424,7 @@ pip install -r requirements.txt      # 测试只 import playwright，不需要 p
 for f in tests/test_*.py; do python "$f"; done
 ```
 
-7 个脚本均不联网、不启动浏览器、不推真实通知（`tests/test_webui.py` 仅在 `127.0.0.1` 临时端口起本地 HTTP 服务）；CI 在 Python 3.10 / 3.12 上跑同一组测试。提交前请通读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+8 个脚本均不联网、不启动浏览器、不推真实通知（`tests/test_webui.py` 仅在 `127.0.0.1` 临时端口起本地 HTTP 服务）；CI 在 Python 3.10 / 3.12 上跑同一组测试。提交前请通读 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ---
 

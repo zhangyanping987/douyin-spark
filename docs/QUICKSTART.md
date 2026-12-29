@@ -63,9 +63,12 @@ bash start.sh
 | 3 | 好友名单 | 可先留空，登录后用「列出好友」看真实名字再填 |
 | 4 | 发贴纸还是文字 | 回车用 `1`（官方续火花贴纸，最稳） |
 | 5 | 发给哪些人 | 回车用 `1`（只发快断的，省动作） |
-| 6 | 要不要运行通知 | 回车用 `1`（先不开） |
+| 6 | 要不要运行通知 | 回车用 `1`（先不开）；选 `2` 可一键配飞书群机器人（只需 1 个链接） |
 
 生成的文件在 `accounts/me/config.json`，以后想改直接在网页控制台改，或重跑 `python run.py setup --force`。
+
+> 💡 **想开通知又嫌配置麻烦？** 飞书群只需 1 个链接：`python run.py setup-notify`，粘贴即可，所有账号通用。
+> 甚至可以让 AI Agent 代劳：把本项目的 [MCP](MCP.md) 接入后，说一句「帮我配飞书」就完成。
 
 ![控制台概览](images/overview.png)
 
@@ -149,7 +152,7 @@ python run.py schedule --once --dry-run  # 立即演练一次，确认调度正�
 | 退出码 `3` / 未登录 | 跑 `run.py login` 重新扫码 |
 | 退出码 `5` / 「已有任务在运行」 | 同一账号同时只能跑一个任务，等当前任务结束或在「任务」页停掉 |
 | 控制台打不开 / 端口占用 | 换端口 `python start.py --port 8789`，确认访问的是 `127.0.0.1` |
-| 没收到通知 | 跑 `run.py doctor` 看环境；通知需设 `FEISHU_APP_ID` 等凭据或 `webhook_url`（见 [README](../README.md#通知飞书--webhook)） |
+| 没收到通知 | 先跑 `python run.py setup-notify` 配飞书群机器人（1 个链接最省事）；或 `run.py doctor` 看环境（详见 [README](../README.md#通知飞书--webhook--mcp)） |
 | 报告说失败、但人其实收到了 | 跑 `run.py verify` 只读核对；确认误报后加 `--fix-state` 补账本，别直接重发 |
 
 任何时候不确定环境对不对，先跑：
@@ -179,6 +182,7 @@ python run.py doctor
 
 - 想了解全部功能与配置字段：[README.md](../README.md)
 - 想看控制台的每个按钮与接口：[Web 控制台手册](WEB_CONSOLE.md)
+- 让 AI Agent 帮你完成配置：[MCP 接入](MCP.md)
 - 想了解各平台差异与部署细节：[平台支持说明](PLATFORMS.md)
 - 想了解代码怎么组织：[架构说明](ARCHITECTURE.md)
 - 参与改进：[贡献指南](../CONTRIBUTING.md)

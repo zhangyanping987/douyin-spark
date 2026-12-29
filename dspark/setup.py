@@ -15,6 +15,8 @@ from pathlib import Path
 
 from . import config as C
 from . import env as E
+from . import notify as N
+from . import notify_webhook as W
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -246,18 +248,33 @@ def interactive_setup(root: Path = ROOT, input_fn=input, print_fn=print,
     answers["policy"] = "at_risk" if policy != "2" else "all"
 
     backend = _ask(
-        "第 6 步：要不要运行通知？1=不要（推荐新手） / 2=飞书 / 3=Webhook / 4=自动",
+        "第 6 步：要不要运行通知？1=不要（推荐新手） / 2=飞书群机器人（只需 1 个链接） / "
+        "3=飞书自建应用（可推二维码图片） / 4=通用 Webhook / 5=自动",
         "1", input_fn, print_fn,
     )
-    mapping = {"1": "none", "2": "feishu", "3": "webhook", "4": "auto"}
+    mapping = {"1": "none", "2": "auto", "3": "feishu", "4": "webhook", "5": "auto"}
     answers["notify_backend"] = mapping.get(backend.strip(), "none")
-    if answers["notify_backend"] == "webhook":
+    if backend.strip() == "2":
+        # 飞书群机器人：只要一个链接，写入全局 notify.json，所有账号通用
+        print_fn("  飞书群 → 设置 → 群机器人 → 添加自定义机器人 → 复制 Webhook 链接")
+        try:
+            url = input_fn().strip()
+        except (EOFError, KeyboardInterrupt):
+            url = ""
+        if url:
+            res = configure_feishu_bot(url, account=None, root=root, send_test=False)
+            if res["ok"]:
+                print_fn(f"  ✅ 飞书群机器人已配置（{res['config_path']}），所有账号通用")
+            else:
+                print_fn(f"  ⚠️ 链接保存失败：{res.get('error')}")
+        answers["notify"] = True
+    elif answers["notify_backend"] == "webhook":
         try:
             answers["webhook_url"] = input_fn().strip()
         except (EOFError, KeyboardInterrupt):
             answers["webhook_url"] = ""
-    if answers["notify_backend"] in ("feishu", "auto"):
-        print_fn("  飞书凭据请设环境变量 FEISHU_APP_ID / FEISHU_APP_SECRET / FEISHU_CHAT_ID")
+    if answers["notify_backend"] in ("feishu", "auto") and backend.strip() != "2":
+        print_fn("  飞书自建应用凭据请设 FEISHU_APP_ID / FEISHU_APP_SECRET / FEISHU_CHAT_ID")
         print_fn("  或写进 ~/.config/douyin-spark/notify.json（详见 docs/QUICKSTART.md）")
 
     raw = build_config(answers)
@@ -271,3 +288,88 @@ def interactive_setup(root: Path = ROOT, input_fn=input, print_fn=print,
     print_fn(f"✅ 已生成：{dest}")
     print_fn(next_steps(name, root))
     return dest
+
+
+def configure_feishu_bot(webhook_url: str, account: str | None = None,
+                         root: Path = ROOT, send_test: bool = True) -> dict:
+    """一键配置飞书群机器人（供向导 / CLI / MCP 共用）。
+
+    只把链接写进全局 ~/.config/douyin-spark/notify.json 的 webhook 字段，
+    所有账号自动生效（notify_backend=auto 会自动识别），不用改每个账号的 config.json。
+    若指定了 account，还会把该账号 options.notify 设为 true、notify_backend 设为 auto。
+    返回 {"ok": bool, "config_path": str, "test": (bool, str) | None, ...}。
+    """
+    url = (webhook_url or "").strip()
+    if not url.startswith("https://"):
+        return {"ok": False, "error": "Webhook 链接需以 https:// 开头"}
+    if not W.is_feishu_bot(url):
+        return {"ok": False, "error": "这不是飞书群机器人链接（应包含 open.feishu.cn/open-apis/bot/v2/hook/）"}
+
+    path = W.CONFIG_PATH
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = W._load_config()
+        data["webhook"] = url
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError as exc:
+        return {"ok": False, "error": f"写入配置失败：{exc}"}
+
+    # 可选：打开某个账号的 notify 开关（不改名单/风控其它字段）
+    if account:
+        cfg_path = Path(root) / "accounts" / account / "config.json"
+        if cfg_path.exists():
+            try:
+                raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+                opts = raw.setdefault("options", {})
+                opts["notify"] = True
+                opts["notify_backend"] = "auto"
+                write_config(cfg_path, raw, overwrite=True)
+            except (OSError, ValueError) as exc:
+                return {"ok": False, "error": f"账号配置更新失败：{exc}", "config_path": str(path)}
+
+    res = {"ok": True, "config_path": str(path), "feishu_bot": True, "test": None}
+    if send_test:
+        N.configure(None)  # 恢复 auto，让全局 webhook 生效
+        res["test"] = N.feishu("🔥 抖音续火花 · 飞书群机器人配置成功（收到这条说明已接通）")
+        res["ok"] = bool(res["test"][0])
+    return res
+
+
+FEISHU_BOT_GUIDE = """飞书群机器人配置（只需 1 个链接，约 1 分钟）：
+
+1) 在飞书里打开一个群 → 右上角「设置」→「群机器人」→「添加机器人」→「自定义机器人」
+2) 取个名字（如「续火花」），复制生成的 Webhook 地址
+   （形如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx）
+3) 粘贴给我，或运行：python run.py setup-notify
+   也可以直接对支持 MCP 的 Agent 说「帮我配飞书」，让它调用 setup_feishu_bot 工具
+
+说明：不需要创建自建应用、不需要 app_id / app_secret / chat_id、不需要申请权限。
+群机器人只支持文字通知；登录二维码仍保留在本地 logs/login-qr.png 与控制台任务卡片里。
+若希望二维码直接推到飞书，请用「飞书自建应用」后端（见 README）。"""
+
+
+def setup_notify_flow(input_fn=input, print_fn=print) -> dict:
+    """交互式一键配置飞书群机器人。"""
+    print_fn("=" * 52)
+    print_fn("  飞书群机器人 · 一键配置")
+    print_fn("=" * 52)
+    print_fn(FEISHU_BOT_GUIDE)
+    print_fn("")
+    try:
+        url = input_fn("请粘贴 Webhook 链接（直接回车取消）：").strip()
+    except (EOFError, KeyboardInterrupt):
+        url = ""
+    if not url:
+        print_fn("已取消。")
+        return {"ok": False, "error": "cancelled"}
+    res = configure_feishu_bot(url, send_test=True)
+    if res["ok"]:
+        print_fn(f"✅ 已保存到 {res['config_path']}，所有账号通用")
+        print_fn("✅ 测试消息已发送，去飞书群看看是否收到")
+    else:
+        print_fn(f"❌ 配置失败：{res.get('error')}")
+        if res.get("test"):
+            print_fn(f"   测试消息未送达：{res['test'][1]}")
+    return res

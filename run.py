@@ -12,8 +12,10 @@
   python run.py notify                    # 推一条测试消息到通知后端
   python run.py web                       # 本地 Web 控制台（127.0.0.1:8787）
   python run.py setup                     # 零基础配置向导（问答生成 config.json）
+  python run.py setup-notify              # 飞书群机器人一键配置（只需 1 个链接）
   python run.py doctor                    # 环境体检（看还缺什么）
   python run.py schedule                  # 每日定时调度（三平台通用，无需系统定时器）
+  python run.py mcp                       # 启动 MCP server（供 AI Agent 调用完成配置）
 """
 
 from __future__ import annotations
@@ -161,6 +163,21 @@ def cmd_setup(args) -> int:
     return 0
 
 
+def cmd_setup_notify(args) -> int:
+    """飞书群机器人一键配置。"""
+    from dspark import setup
+
+    res = setup.setup_notify_flow()
+    return 0 if res.get("ok") else 1
+
+
+def cmd_mcp(args) -> int:
+    """启动 MCP server（stdio JSON-RPC，供 AI Agent 调用完成配置）。"""
+    from dspark import mcp_server
+
+    return mcp_server.serve()
+
+
 def cmd_doctor(args) -> int:
     """环境体检：一眼看清 Python / 依赖 / 浏览器 / 账号是否就绪。"""
     from dspark import setup
@@ -299,6 +316,10 @@ def main(argv=None) -> int:
     stp.add_argument("--force", action="store_true", help="覆盖已有配置文件")
     stp.set_defaults(func=cmd_setup)
 
+    sub.add_parser("setup-notify", parents=[common],
+                   help="飞书群机器人一键配置（只需 1 个链接，所有账号通用）"
+                   ).set_defaults(func=cmd_setup_notify)
+
     sub.add_parser("doctor", parents=[common],
                    help="环境体检（检查 Python / 依赖 / 浏览器 / 账号）").set_defaults(func=cmd_doctor)
 
@@ -311,6 +332,10 @@ def main(argv=None) -> int:
     sch.add_argument("--dry-run", dest="dry_run", action="store_true", default=None,
                      help="配合 --once 演练，不真发")
     sch.set_defaults(func=cmd_schedule)
+
+    sub.add_parser("mcp", parents=[common],
+                   help="启动 MCP server（stdio，供 AI Agent 调用完成配置）"
+                   ).set_defaults(func=cmd_mcp)
 
     pp = sub.add_parser("plan", parents=[common], help="只读：今天会发给谁")
     pp.add_argument("--only", default=None)

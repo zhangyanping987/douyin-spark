@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-12-29
+
+飞书配置大幅简化 + 内置 MCP server。
+
+- 新增「飞书群机器人」一键配置：只需 1 个 Webhook 链接（`python run.py setup-notify`，或 `run.py setup` 第 6 步选 2），自动写入全局 `~/.config/douyin-spark/notify.json`，所有账号通用。无需自建应用、app_id/secret/chat_id 或权限审核。
+- `notify_webhook.py` 自动识别飞书群机器人链接并改用飞书消息格式，支持全局 `webhook` 字段与 `FEISHU_WEBHOOK` / `DSPARK_WEBHOOK_URL` 环境变量；保留自建应用后端用于远程推二维码图片。
+- 新增内置 MCP server（`dspark/mcp_server.py` + `run.py mcp`）：纯标准库 stdio JSON-RPC 2.0，暴露 9 个配置工具（get_status / get_feishu_bot_guide / setup_feishu_bot / configure_notify / test_notify / list_accounts / create_account / set_targets / configure_account），让 AI Agent 一句话完成配置；账号名白名单、https 校验、不暴露登录态与真实发送。
+- 新增 `docs/MCP.md`（WorkBuddy / Claude / Cursor 接入示例与工具清单）；新增 `tests/test_notify_bot_mcp.py`（6 个离线用例）。
+- 风控默认与原有 7 个测试保持不变。
+
 ## 0.3.0 — 2026-12-29
 
 三平台开箱即用（Windows / macOS / Linux）。
