@@ -19,7 +19,10 @@
 
 ## 🤖 最傻瓜：复制一段提示词给 AI Agent
 
-电脑上装一个能执行命令的 AI Agent（WorkBuddy / Claude Code / Cursor / Codex 等），把下面整段复制发给它，它会自己完成部署、配置、自启动并打开控制台：
+电脑上装一个能执行命令的 AI Agent，把下面整段复制发给它，它会自己完成部署、配置、自启动并打开控制台：
+
+**国内**：[豆包 / 豆包工作](https://www.doubao.com/download/) · [WorkBuddy](https://www.workbuddy.cn) · [通义灵码](https://lingma.aliyun.com/) · [CodeBuddy](https://www.codebuddy.ai/) · [文心快码](https://comate.baidu.com/) · [智谱清言](https://chatglm.cn/) · [Kimi](https://www.kimi.com/) · [腾讯元宝](https://yuanbao.tencent.com/) · [讯飞星火](https://xinghuo.xfyun.cn/) · [扣子 Coze](https://www.coze.cn/)
+**海外**：[Claude Code](https://claude.ai/code) · [Cursor](https://www.cursor.com/) · [Codex](https://openai.com/codex/)
 
 ```text
 请帮我在这台电脑上部署并启动开源项目「抖音续火花」：

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 — 2026-12-29
+
+Agent 提示词补齐国产软件与官网链接。
+
+- `docs/AGENT_PROMPT.md` 软件列表补齐国内 AI Agent：豆包 / 豆包工作、WorkBuddy、通义灵码、CodeBuddy、文心快码、智谱清言 / CodeGeeX、Kimi、腾讯元宝、讯飞星火、扣子 Coze，并全部附官网直达链接；海外软件同样附链接。
+- README「最傻瓜」章节同步补齐国内软件链接。
+
 ## 0.5.1 — 2026-12-29
 
 最傻瓜的 Agent 提示词用法。

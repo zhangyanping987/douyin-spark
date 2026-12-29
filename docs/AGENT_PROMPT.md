@@ -1,7 +1,31 @@
 # 最傻瓜用法：把提示词复制给 AI Agent
 
-不需要懂命令行。装一个能执行终端命令的 AI Agent（WorkBuddy、Claude Code、Cursor、Codex 等），
-把下面任意一段提示词**整段复制**发给它，剩下的它来做。
+不需要懂命令行。装一个能执行终端命令的 AI Agent，把下面任意一段提示词**整段复制**发给它，剩下的它来做。
+
+## 支持的 AI Agent 软件（点击跳转官网下载）
+
+**国内软件都可以用**（选能执行本地终端命令 / 操作电脑的桌面端或工作模式）：
+
+| 软件 | 出品方 | 官网 |
+|---|---|---|
+| **豆包 / 豆包工作** | 字节跳动 | https://www.doubao.com/download/ |
+| **WorkBuddy** | 腾讯 | https://www.workbuddy.cn |
+| 通义灵码 / 通义 | 阿里 | https://lingma.aliyun.com/ |
+| CodeBuddy | 腾讯云 | https://www.codebuddy.ai/ |
+| 文心快码 Comate | 百度 | https://comate.baidu.com/ |
+| 智谱清言 / CodeGeeX | 智谱 | https://chatglm.cn/ · https://codegeex.cn/ |
+| Kimi | 月之暗面 | https://www.kimi.com/ |
+| 腾讯元宝 | 腾讯 | https://yuanbao.tencent.com/ |
+| 讯飞星火 | 科大讯飞 | https://xinghuo.xfyun.cn/ |
+| 扣子 Coze | 字节跳动 | https://www.coze.cn/ |
+
+**海外软件**：Claude Code（https://claude.ai/code）、Cursor（https://www.cursor.com/）、
+Codex（https://openai.com/codex/）、Windsurf（https://windsurf.com/）、Cline（https://cline.bot/）、
+Aider（https://aider.chat/）、Gemini CLI（https://github.com/google-gemini/gemini-cli）。
+
+> 关键条件：Agent 需要能**执行终端命令**（或提供“电脑操作/终端”能力）。
+> 只用纯网页聊天版时，可以让它生成操作步骤、或把命令发给你复制执行，效果不如桌面端一键代劳。
+> 无论哪个软件，提示词内容完全通用，不需要改。
 
 ## 一、超短版（推荐）
 

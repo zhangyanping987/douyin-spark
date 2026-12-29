@@ -29,6 +29,8 @@
 | Cursor | 项目 `.cursor/mcp.json` 或全局 `~/.cursor/mcp.json` |
 | 其它 MCP 客户端 | 按各自的 stdio server 配置方式填上面的 command/args |
 
+> 国产 AI Agent（豆包、通义灵码、CodeBuddy、文心快码等）只要支持 MCP stdio 配置，同样填上面的 command/args 即可；选软件与下载见 [AGENT_PROMPT.md](AGENT_PROMPT.md)。
+
 > 没装依赖时先跑 `python start.py --install-only`；仅做配置不需要 Chromium 也能用 MCP 工具，但环境体检会提示依赖未装。
 
 ## 能做什么（工具清单）
