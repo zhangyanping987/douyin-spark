@@ -130,6 +130,21 @@ def test_check_env_and_next_steps():
     assert "start.py" in steps and "run.py login --account me" in steps
 
 
+def test_noninteractive_setup():
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        dest = setup.noninteractive_setup(root=root)
+        assert dest == root / "accounts" / "me" / "config.json"
+        raw = json.loads(dest.read_text(encoding="utf-8"))
+        assert raw["targets"] == []
+        assert raw["options"]["mode"] == "sticker"
+        assert raw["options"]["notify_backend"] == "none"
+        # 不覆盖已有配置
+        dest.write_text(json.dumps({"targets": ["X"], "options": {}}), encoding="utf-8")
+        setup.noninteractive_setup(root=root)
+        assert json.loads(dest.read_text(encoding="utf-8"))["targets"] == ["X"]
+
+
 TESTS = [
     test_parse_targets,
     test_build_config_defaults,
@@ -138,6 +153,7 @@ TESTS = [
     test_write_config_atomic_and_no_overwrite,
     test_interactive_setup_end_to_end,
     test_check_env_and_next_steps,
+    test_noninteractive_setup,
 ]
 
 

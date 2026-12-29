@@ -159,6 +159,12 @@ def cmd_setup(args) -> int:
     """零基础配置向导：问答生成 config.json，不用手写 JSON。"""
     from dspark import setup
 
+    if getattr(args, "yes", False) or not sys.stdin.isatty():
+        # 非交互（Agent / 管道）：全部用推荐默认值，不阻塞等待输入
+        dest = setup.noninteractive_setup(root=C.ROOT, overwrite=args.force)
+        print(f"✅ 已用默认配置生成：{dest}")
+        print(setup.next_steps("me", C.ROOT))
+        return 0
     setup.interactive_setup(root=C.ROOT, overwrite=args.force)
     return 0
 
@@ -314,6 +320,8 @@ def main(argv=None) -> int:
     stp = sub.add_parser("setup", parents=[common],
                          help="零基础配置向导（问答生成 config.json，不用手写）")
     stp.add_argument("--force", action="store_true", help="覆盖已有配置文件")
+    stp.add_argument("--yes", action="store_true",
+                     help="不问答，直接用推荐默认值生成配置（Agent/自动化用）")
     stp.set_defaults(func=cmd_setup)
 
     sub.add_parser("setup-notify", parents=[common],

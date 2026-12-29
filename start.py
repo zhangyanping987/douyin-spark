@@ -119,8 +119,13 @@ def ensure_ready(force_setup: bool = False) -> bool:
     else:
         print("✅ 运行环境已就绪（跳过安装）")
     if force_setup or not has_config():
-        print("\n首次使用，进入配置向导（每个问题直接回车即用推荐值）…\n")
-        rc = _run([str(py), str(ROOT / "run.py"), "setup"], env=pw_env)
+        if sys.stdin.isatty():
+            print("\n首次使用，进入配置向导（每个问题直接回车即用推荐值）…\n")
+            rc = _run([str(py), str(ROOT / "run.py"), "setup"], env=pw_env)
+        else:
+            # 非交互（Agent / 双击脚本无终端）：直接用推荐默认值生成，不阻塞
+            print("\n首次使用，使用推荐默认配置生成（可稍后在网页控制台修改）…\n")
+            rc = _run([str(py), str(ROOT / "run.py"), "setup", "--yes"], env=pw_env)
         if rc != 0:
             return False
     return True

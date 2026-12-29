@@ -17,7 +17,25 @@
 
 ---
 
-## 🚀 一键部署 Web 控制台
+## 🤖 最傻瓜：复制一段提示词给 AI Agent
+
+电脑上装一个能执行命令的 AI Agent（WorkBuddy / Claude Code / Cursor / Codex 等），把下面整段复制发给它，它会自己完成部署、配置、自启动并打开控制台：
+
+```text
+请帮我在这台电脑上部署并启动开源项目「抖音续火花」：
+1. 克隆仓库：git clone https://github.com/zhangyanping987/douyin-spark.git
+2. 进入目录执行：python3 start.py --service
+   （Windows 用 py -3 start.py --service；它会自动装依赖、用默认值生成配置、注册登录自启动并启动控制台）
+3. 完成后用 curl http://127.0.0.1:8787/api/system 确认已启动，把地址发给我，并提醒我在网页里扫码登录抖音。
+注意：只监听 127.0.0.1；不要修改默认风控参数；不要上传登录态或任何凭据。
+```
+
+装好后用浏览器打开 **http://127.0.0.1:8787** 即可使用（首次在网页里扫码登录）。
+更多提示词（完整版 / 配飞书 / 接入 MCP）：[docs/AGENT_PROMPT.md](docs/AGENT_PROMPT.md)。
+
+---
+
+## 🚀 手动一键部署 Web 控制台
 
 在项目目录执行（Windows 双击 `start.bat`、macOS 双击 `start.command`、Linux `bash start.sh` 等价）：
 
@@ -94,6 +112,7 @@ python run.py schedule --at 09:00 # 改时间
 
 | 文档 | 内容 |
 |---|---|
+| [🤖 复制提示词给 AI Agent](docs/AGENT_PROMPT.md) | 最傻瓜用法：超短版 / 完整版 / 配飞书 / MCP 提示词 |
 | [🟢 零基础安装与使用手册](docs/QUICKSTART.md) | 从装 Python 讲起，三平台图文步骤、常见报错 |
 | [使用详解与配置参考](docs/USAGE.md) | CLI、配置字段、登录恢复、判定口径、通知规则、排错 |
 | [Web 控制台手册与 API](docs/WEB_CONSOLE.md) | 页面、快捷操作、串行互斥、HTTP API、安全边界 |

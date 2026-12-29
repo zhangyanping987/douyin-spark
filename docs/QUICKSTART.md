@@ -2,6 +2,8 @@
 
 这份文档写给**从没用过命令行、不懂 Python 也能照着做**的人。全程复制粘贴或双击，不用手写代码，也不用改 JSON 文件。
 
+> 🤖 **连命令都不想敲？** 复制一段提示词给 AI Agent，它会自己装好：[AGENT_PROMPT.md](AGENT_PROMPT.md)。
+>
 > 三平台统一入口：**`start`**——双击 `start.bat`（Windows）/`start.command`（macOS），或运行 `bash start.sh`（Linux），它会自动装环境、引导配置、打开中文网页控制台。
 
 ---

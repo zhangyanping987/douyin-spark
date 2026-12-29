@@ -290,6 +290,20 @@ def interactive_setup(root: Path = ROOT, input_fn=input, print_fn=print,
     return dest
 
 
+def noninteractive_setup(root: Path = ROOT, overwrite: bool = False) -> Path:
+    """无人值守配置：用推荐默认值生成 accounts/me/config.json（Agent / 管道场景）。"""
+    raw = build_config({
+        "label": "主账号",
+        "targets": [],
+        "mode": "sticker",
+        "policy": "at_risk",
+        "notify_backend": "none",
+    })
+    dest = Path(root) / "accounts" / "me" / "config.json"
+    write_config(dest, raw, overwrite=overwrite)
+    return dest
+
+
 def configure_feishu_bot(webhook_url: str, account: str | None = None,
                          root: Path = ROOT, send_test: bool = True) -> dict:
     """一键配置飞书群机器人（供向导 / CLI / MCP 共用）。

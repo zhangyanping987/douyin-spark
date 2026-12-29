@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 — 2026-12-29
+
+最傻瓜的 Agent 提示词用法。
+
+- 新增 `docs/AGENT_PROMPT.md`：可整段复制给 AI Agent（WorkBuddy / Claude Code / Cursor 等）的提示词——超短版、完整版、配飞书版与 MCP 接入版，Agent 自动完成安装、配置、登录自启动并启动控制台。
+- README 最顶部新增「🤖 最傻瓜：复制一段提示词给 AI Agent」，优先于一键部署；手动一键部署与自启动保留在后。
+- `run.py setup --yes` 支持无人值守生成默认配置；`start.py` 在非交互环境（Agent / 无终端）自动用默认配置，不阻塞问答。
+- 新增 `tests/test_setup.py` 中 `test_noninteractive_setup` 用例；共 10 个测试脚本全通过。
+
 ## 0.5.0 — 2026-12-29
 
 傻瓜式体验 + README 重构。
